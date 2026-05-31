@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Application Status – StudentPortal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<div id="page-content"></div>
+
+<footer class="bg-dark text-white py-4 mt-5">
+  <div class="container text-center">
+    <p class="mb-0">© 2024 StudentPortal. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+<script>
+  document.getElementById('navbar-placeholder').innerHTML = renderNavbar('');
+  updateNavAuth();
+
+  const appId = getParam('appId') || localStorage.getItem('lastAppId');
+  const numericId = parseInt(localStorage.getItem('lastAppNumericId'));
+
+  // Find the application
+  const allApps = getApplications();
+  const app = allApps.find(a => a.appId === appId) || allApps.find(a => a.id === numericId);
+
+  if (!app) {
+    document.getElementById('page-content').innerHTML = `
+      <div class="container py-5 text-center">
+        <div class="fs-1 mb-3">🔍</div>
+        <h4 class="fw-bold">Application Not Found</h4>
+        <p class="text-muted">We couldn't find an application with this ID.</p>
+        <a href="colleges.html" class="btn btn-primary-custom mt-3">Browse Colleges</a>
+      </div>`;
+  } else {
+    const statusConfig = {
+      Pending:  { color: '#f59e0b', bg: '#fef3c7', icon: 'bi-hourglass-split',  label: 'Under Review' },
+      Approved: { color: '#10b981', bg: '#d1fae5', icon: 'bi-check-circle-fill', label: 'Approved' },
+      Rejected: { color: '#ef4444', bg: '#fee2e2', icon: 'bi-x-circle-fill',     label: 'Rejected' }
+    };
+    const sc = statusConfig[app.status] || statusConfig.Pending;
+
+    // Step indicator states
+    const steps = [
+      { label: 'College Selected', done: true },
+      { label: 'Form Submitted',   done: true },
+      { label: 'Under Review',     done: app.status !== 'Pending', active: app.status === 'Pending' },
+      { label: app.status === 'Approved' ? 'Approved ✓' : app.status === 'Rejected' ? 'Rejected ✗' : 'Decision',
+        done: app.status === 'Approved', active: false, rejected: app.status === 'Rejected' }
+    ];
+
+    document.getElementById('page-content').innerHTML = `
+      <!-- Step Indicator -->
+      <div class="bg-white border-bottom py-3">
+        <div class="container">
+          <div class="step-indicator">
+            ${steps.map((s, i) => `
+              <div class="step ${s.done ? 'done' : s.active ? 'active' : ''}">
+                <div class="step-circle" style="${s.rejected ? 'background:#ef4444;color:#fff;border-color:#ef4444' : ''}">
+                  ${s.done ? '<i class="bi bi-check-lg"></i>' : i + 1}
+                </div>
+                <div class="step-label">${s.label}</div>
+              </div>
+              ${i < steps.length - 1 ? `<div class="step-line ${s.done ? 'done' : ''}"></div>` : ''}
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="status-hero">
+        <div class="container">
+          <!-- Success animation -->
+          <div class="mb-3" style="font-size:3.5rem">
+            ${app.status === 'Approved' ? '🎉' : app.status === 'Rejected' ? '😔' : '📋'}
+          </div>
+          <h2 class="fw-bold mb-2">
+            ${app.status === 'Approved' ? 'Congratulations! Application Approved' :
+              app.status === 'Rejected' ? 'Application Not Approved' :
+              'Application Submitted Successfully!'}
+          </h2>
+          <p class="opacity-85 mb-4">
+            ${app.status === 'Pending' ? 'Your application is under review. You will be notified once a decision is made.' :
+              app.status === 'Approved' ? 'Your application has been approved. Please check your email for further instructions.' :
+              'Unfortunately your application was not approved this time. You may apply to other colleges.'}
+          </p>
+          <div class="app-id-badge mb-3">
+            <i class="bi bi-hash me-1"></i>${app.appId || ('SP' + app.id)}
+          </div>
+          <div class="opacity-75 small">Application ID — keep this for your records</div>
+        </div>
+      </div>
+
+      <div class="container py-4">
+        <div class="row g-4">
+
+          <!-- Left: Application Details -->
+          <div class="col-lg-7">
+
+            <!-- College & Course -->
+            <div class="card info-card mb-4">
+              <div class="card-header"><i class="bi bi-building me-2"></i>College & Course Details</div>
+              <div class="card-body p-0">
+                <div class="app-detail-row px-4"><span class="label">College</span><span class="value">${app.collegeName}</span></div>
+                <div class="app-detail-row px-4"><span class="label">Course Applied</span><span class="value">${app.courseName}</span></div>
+                ${app.courseDuration ? `<div class="app-detail-row px-4"><span class="label">Duration</span><span class="value">${app.courseDuration}</span></div>` : ''}
+                ${app.courseFees ? `<div class="app-detail-row px-4"><span class="label">Annual Fees</span><span class="value text-success">${app.courseFees}</span></div>` : ''}
+              </div>
+            </div>
+
+            <!-- Student Details -->
+            <div class="card info-card mb-4">
+              <div class="card-header"><i class="bi bi-person me-2"></i>Applicant Details</div>
+              <div class="card-body p-0">
+                ${[
+                  ['Full Name', app.studentName],
+                  ['Date of Birth', app.dob],
+                  ['Gender', app.gender],
+                  ['Mobile', app.mobile ? '+91 ' + app.mobile : null],
+                  ['Email', app.studentEmail || app.email],
+                  ['Parent / Guardian', app.parentName],
+                  ['Address', app.address],
+                ].filter(([,v]) => v).map(([l, v]) => `
+                  <div class="app-detail-row px-4"><span class="label">${l}</span><span class="value">${v}</span></div>`).join('')}
+              </div>
+            </div>
+
+            <!-- Education -->
+            <div class="card info-card">
+              <div class="card-header"><i class="bi bi-mortarboard me-2"></i>Educational Details</div>
+              <div class="card-body p-0">
+                ${[
+                  ['Qualification', app.qualification],
+                  ['Marks / CGPA', app.marks],
+                  ['Board / University', app.board],
+                  ['Year of Passing', app.yearOfPassing],
+                  ['Entrance Exam', app.entranceExam || 'N/A'],
+                  ['Entrance Score', app.entranceScore || 'N/A'],
+                ].filter(([,v]) => v).map(([l, v]) => `
+                  <div class="app-detail-row px-4"><span class="label">${l}</span><span class="value">${v}</span></div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Status + Timeline + Actions -->
+          <div class="col-lg-5">
+
+            <!-- Status Card -->
+            <div class="card info-card mb-4" style="border-top: 4px solid ${sc.color}">
+              <div class="card-body p-4 text-center">
+                <div class="mb-3" style="font-size:2.5rem;color:${sc.color}">
+                  <i class="bi ${sc.icon}"></i>
+                </div>
+                <div class="fw-bold fs-5 mb-1" style="color:${sc.color}">${sc.label}</div>
+                <div class="text-muted small mb-3">Current application status</div>
+                <div class="p-2 rounded-3 mb-3" style="background:${sc.bg}">
+                  <div class="fw-bold" style="font-family:monospace;font-size:1rem;color:${sc.color}">
+                    ${app.appId || ('SP' + app.id)}
+                  </div>
+                  <div class="text-muted" style="font-size:.75rem">Application ID</div>
+                </div>
+                <div class="text-muted small">Submitted on: <strong>${app.submittedDate || app.date}</strong></div>
+              </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card info-card mb-4">
+              <div class="card-header"><i class="bi bi-clock-history me-2"></i>Application Timeline</div>
+              <div class="card-body p-4">
+                <div class="status-timeline">
+                  <div class="timeline-item">
+                    <div class="timeline-dot done"><i class="bi bi-check-lg" style="font-size:.65rem"></i></div>
+                    <h6>Application Submitted</h6>
+                    <small>${app.submittedDate || app.date} ${app.submittedAt ? '· ' + app.submittedAt.split(',')[1] || '' : ''}</small>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-dot done"><i class="bi bi-check-lg" style="font-size:.65rem"></i></div>
+                    <h6>Documents Received</h6>
+                    <small>All uploaded documents are under verification</small>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-dot ${app.status !== 'Pending' ? 'done' : 'active'}">
+                      ${app.status !== 'Pending' ? '<i class="bi bi-check-lg" style="font-size:.65rem"></i>' : '<i class="bi bi-hourglass-split" style="font-size:.65rem"></i>'}
+                    </div>
+                    <h6>Under Review</h6>
+                    <small>${app.status === 'Pending' ? 'Your application is currently being reviewed by the admissions team' : 'Review completed'}</small>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-dot ${app.status === 'Approved' ? 'done' : app.status === 'Rejected' ? 'pending' : 'pending'}"
+                         style="${app.status === 'Rejected' ? 'background:#ef4444;color:#fff' : ''}">
+                      ${app.status === 'Approved' ? '<i class="bi bi-check-lg" style="font-size:.65rem"></i>' :
+                        app.status === 'Rejected' ? '<i class="bi bi-x-lg" style="font-size:.65rem"></i>' : '4'}
+                    </div>
+                    <h6>${app.status === 'Approved' ? 'Admission Confirmed' : app.status === 'Rejected' ? 'Not Selected' : 'Awaiting Decision'}</h6>
+                    <small>${app.status === 'Pending' ? 'Expected within 7–10 working days' :
+                             app.status === 'Approved' ? 'Congratulations! Check your email.' :
+                             'You may apply to other colleges.'}</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2">
+              <button onclick="window.print()" class="btn btn-outline-primary">
+                <i class="bi bi-printer me-2"></i>Print / Download Application
+              </button>
+              <a href="colleges.html" class="btn btn-outline-secondary">
+                <i class="bi bi-building me-2"></i>Apply to Another College
+              </a>
+              ${getCurrentUser() ? `
+              <a href="student-dashboard.html" class="btn btn-primary-custom">
+                <i class="bi bi-grid me-2"></i>Go to My Dashboard
+              </a>` : `
+              <a href="login.html" class="btn btn-primary-custom">
+                <i class="bi bi-person me-2"></i>Login to Track Applications
+              </a>`}
+            </div>
+
+          </div>
+        </div>
+      </div>`;
+  }
+</script>
+
+<style>
+  @media print {
+    .navbar, footer, .d-grid, .step-indicator, nav[aria-label] { display: none !important; }
+    .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+    .status-hero { background: #f8fafc !important; color: #1e293b !important; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</body>
+</html>

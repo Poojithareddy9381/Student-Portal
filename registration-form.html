@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply Now – StudentPortal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<!-- Hero Banner with selected college info -->
+<div class="reg-hero">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb mb-0" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.5)">
+        <li class="breadcrumb-item"><a href="index.html" class="text-white-50">Home</a></li>
+        <li class="breadcrumb-item"><a href="colleges.html" class="text-white-50">Colleges</a></li>
+        <li class="breadcrumb-item active text-white">Apply Now</li>
+      </ol>
+    </nav>
+    <div id="collegeHeroBanner">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Step Indicator -->
+<div class="bg-white border-bottom py-3">
+  <div class="container">
+    <div class="step-indicator">
+      <div class="step done" id="step1">
+        <div class="step-circle"><i class="bi bi-building"></i></div>
+        <div class="step-label">Select College</div>
+      </div>
+      <div class="step-line done"></div>
+      <div class="step active" id="step2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Fill Form</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Submit</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" id="step4">
+        <div class="step-circle">4</div>
+        <div class="step-label">Status</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Form -->
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-xl-9 col-lg-10">
+
+        <!-- No college selected warning -->
+        <div id="noCollegeWarning" class="d-none">
+          <div class="alert alert-warning d-flex align-items-center gap-3 rounded-xl mb-4">
+            <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+            <div>
+              <strong>No college selected.</strong> Please go back and click "Apply Now" on a college card.
+              <div class="mt-2">
+                <a href="colleges.html" class="btn btn-warning btn-sm">Browse Colleges</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="formWrapper">
+          <form id="appForm" novalidate>
+
+            <!-- Hidden fields -->
+            <input type="hidden" id="collegeId" />
+            <input type="hidden" id="collegeName" />
+
+            <!-- ── Section 1: College & Course ── -->
+            <div class="card form-card mb-4">
+              <div class="card-header">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-building me-2"></i>College & Course Selection</h6>
+              </div>
+              <div class="card-body p-4">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Selected College <span class="text-danger">*</span></label>
+                    <input type="text" id="collegeDisplay" class="form-control college-readonly-field" readonly />
+                    <div class="form-text"><i class="bi bi-lock-fill me-1"></i>Auto-filled from your selection</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Select Course <span class="text-danger">*</span></label>
+                    <select id="courseSelect" class="form-select" required>
+                      <option value="">— Choose a course —</option>
+                    </select>
+                    <div class="invalid-feedback">Please select a course.</div>
+                  </div>
+                  <div id="courseInfoBox" class="col-12 d-none">
+                    <div class="p-3 rounded-3" style="background:#f0fdf4;border:1px solid #bbf7d0">
+                      <div class="row g-2" id="courseInfoContent"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Section 2: Personal Information ── -->
+            <div class="card form-card mb-4">
+              <div class="card-header">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-person me-2"></i>Personal Information</h6>
+              </div>
+              <div class="card-body p-4">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" id="fullName" class="form-control" placeholder="As per official documents" required />
+                    <div class="invalid-feedback">Please enter your full name.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Date of Birth <span class="text-danger">*</span></label>
+                    <input type="date" id="dob" class="form-control" required />
+                    <div class="invalid-feedback">Please enter your date of birth.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Gender <span class="text-danger">*</span></label>
+                    <select id="gender" class="form-select" required>
+                      <option value="">Select gender</option>
+                      <option>Male</option>
+                      <option>Female</option>
+                      <option>Other</option>
+                      <option>Prefer not to say</option>
+                    </select>
+                    <div class="invalid-feedback">Please select your gender.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Mobile Number <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                      <span class="input-group-text">+91</span>
+                      <input type="tel" id="mobile" class="form-control" placeholder="10-digit number" pattern="[6-9][0-9]{9}" maxlength="10" required />
+                    </div>
+                    <div class="invalid-feedback">Please enter a valid 10-digit mobile number.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+                    <input type="email" id="email" class="form-control" placeholder="your@email.com" required />
+                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Parent / Guardian Name <span class="text-danger">*</span></label>
+                    <input type="text" id="parentName" class="form-control" placeholder="Father's / Mother's / Guardian's name" required />
+                    <div class="invalid-feedback">Please enter parent/guardian name.</div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label fw-semibold small">Residential Address <span class="text-danger">*</span></label>
+                    <textarea id="address" class="form-control" rows="2" placeholder="House No., Street, City, State, PIN Code" required></textarea>
+                    <div class="invalid-feedback">Please enter your address.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Section 3: Educational Qualification ── -->
+            <div class="card form-card mb-4">
+              <div class="card-header">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-mortarboard me-2"></i>Educational Qualification</h6>
+              </div>
+              <div class="card-body p-4">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Highest Qualification <span class="text-danger">*</span></label>
+                    <select id="qualification" class="form-select" required>
+                      <option value="">Select qualification</option>
+                      <option>Class 10 (SSC)</option>
+                      <option>Class 12 (HSC / Intermediate)</option>
+                      <option>Diploma</option>
+                      <option>Bachelor's Degree (B.A. / B.Sc. / B.Com / B.Tech)</option>
+                      <option>Master's Degree (M.A. / M.Sc. / M.Com / M.Tech)</option>
+                      <option>PhD / Doctorate</option>
+                    </select>
+                    <div class="invalid-feedback">Please select your qualification.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Marks / Percentage / CGPA <span class="text-danger">*</span></label>
+                    <input type="text" id="marks" class="form-control" placeholder="e.g. 92.5% or 9.1 CGPA" required />
+                    <div class="invalid-feedback">Please enter your marks or percentage.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Board / University <span class="text-danger">*</span></label>
+                    <input type="text" id="board" class="form-control" placeholder="e.g. CBSE, ICSE, Delhi University" required />
+                    <div class="invalid-feedback">Please enter your board or university.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Year of Passing <span class="text-danger">*</span></label>
+                    <select id="yearOfPassing" class="form-select" required>
+                      <option value="">Select year</option>
+                    </select>
+                    <div class="invalid-feedback">Please select year of passing.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Entrance Exam Appeared</label>
+                    <select id="entranceExam" class="form-select">
+                      <option value="">None / Not Applicable</option>
+                      <option>JEE Main</option>
+                      <option>JEE Advanced</option>
+                      <option>NEET</option>
+                      <option>CAT</option>
+                      <option>GATE</option>
+                      <option>GMAT</option>
+                      <option>JNUEE</option>
+                      <option>VITEEE</option>
+                      <option>MET (Manipal)</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Entrance Exam Score / Rank</label>
+                    <input type="text" id="entranceScore" class="form-control" placeholder="e.g. Score: 280 or Rank: 1500" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Section 4: Document Upload ── -->
+            <div class="card form-card mb-4">
+              <div class="card-header">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-arrow-up me-2"></i>Document Upload</h6>
+              </div>
+              <div class="card-body p-4">
+                <div class="row g-4">
+                  <!-- Photo -->
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Passport Photo <span class="text-danger">*</span></label>
+                    <div class="upload-zone" id="photoZone" onclick="document.getElementById('photoInput').click()">
+                      <div id="photoPreviewWrap">
+                        <div class="upload-icon"><i class="bi bi-person-bounding-box"></i></div>
+                        <div class="upload-label">Click to upload photo<br><small class="text-muted">JPG, PNG · Max 2MB</small></div>
+                      </div>
+                      <div class="file-name d-none" id="photoFileName"></div>
+                      <input type="file" id="photoInput" accept=".jpg,.jpeg,.png" required />
+                    </div>
+                    <div class="invalid-feedback d-block" id="photoError" style="display:none!important"></div>
+                  </div>
+
+                  <!-- Marksheet -->
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold small">Marksheet <span class="text-danger">*</span></label>
+                    <div class="upload-zone" id="marksheetZone" onclick="document.getElementById('marksheetInput').click()">
+                      <div class="upload-icon"><i class="bi bi-file-earmark-text"></i></div>
+                      <div class="upload-label">Click to upload marksheet<br><small class="text-muted">PDF, JPG, PNG · Max 5MB</small></div>
+                      <div class="file-name d-none" id="marksheetFileName"></div>
+                      <input type="file" id="marksheetInput" accept=".pdf,.jpg,.jpeg,.png" required />
+                    </div>
+                  </div>
+
+                  <!-- ID Proof -->
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold small">ID Proof (Aadhaar / PAN) <span class="text-danger">*</span></label>
+                    <div class="upload-zone" id="idZone" onclick="document.getElementById('idInput').click()">
+                      <div class="upload-icon"><i class="bi bi-card-text"></i></div>
+                      <div class="upload-label">Click to upload ID proof<br><small class="text-muted">PDF, JPG, PNG · Max 5MB</small></div>
+                      <div class="file-name d-none" id="idFileName"></div>
+                      <input type="file" id="idInput" accept=".pdf,.jpg,.jpeg,.png" required />
+                    </div>
+                  </div>
+
+                  <!-- Other docs -->
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Transfer / Migration Certificate</label>
+                    <div class="upload-zone" onclick="document.getElementById('tcInput').click()">
+                      <div class="upload-icon"><i class="bi bi-file-earmark-check"></i></div>
+                      <div class="upload-label">Click to upload (Optional)<br><small class="text-muted">PDF, JPG, PNG</small></div>
+                      <div class="file-name d-none" id="tcFileName"></div>
+                      <input type="file" id="tcInput" accept=".pdf,.jpg,.jpeg,.png" />
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Entrance Exam Scorecard</label>
+                    <div class="upload-zone" onclick="document.getElementById('scoreInput').click()">
+                      <div class="upload-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
+                      <div class="upload-label">Click to upload (Optional)<br><small class="text-muted">PDF, JPG, PNG</small></div>
+                      <div class="file-name d-none" id="scoreFileName"></div>
+                      <input type="file" id="scoreInput" accept=".pdf,.jpg,.jpeg,.png" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="alert alert-info mt-4 py-2 small mb-0">
+                  <i class="bi bi-info-circle me-1"></i>
+                  All uploaded documents are stored securely. Ensure files are clear and legible. Maximum file size: 5MB per document.
+                </div>
+              </div>
+            </div>
+
+            <!-- ── Section 5: Declaration ── -->
+            <div class="card form-card mb-4">
+              <div class="card-body p-4">
+                <div class="form-check mb-3">
+                  <input type="checkbox" id="declaration" class="form-check-input" required />
+                  <label class="form-check-label small" for="declaration">
+                    I hereby declare that all the information provided in this application is true and correct to the best of my knowledge. I understand that any false information may result in cancellation of my application. <span class="text-danger">*</span>
+                  </label>
+                  <div class="invalid-feedback">You must accept the declaration to proceed.</div>
+                </div>
+                <div class="form-check">
+                  <input type="checkbox" id="terms" class="form-check-input" required />
+                  <label class="form-check-label small" for="terms">
+                    I agree to the <a href="#" class="text-primary">Terms & Conditions</a> and <a href="#" class="text-primary">Privacy Policy</a> of StudentPortal. <span class="text-danger">*</span>
+                  </label>
+                  <div class="invalid-feedback">You must agree to the terms.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <div id="formAlertBox"></div>
+            <div class="d-flex gap-3 justify-content-between align-items-center flex-wrap">
+              <a href="colleges.html" class="btn btn-outline-secondary px-4">
+                <i class="bi bi-arrow-left me-2"></i>Back to Colleges
+              </a>
+              <button type="submit" class="btn btn-submit px-5" id="submitBtn">
+                <i class="bi bi-send me-2"></i>Submit Application
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-dark text-white py-4 mt-2">
+  <div class="container text-center">
+    <p class="mb-0">© 2024 StudentPortal. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+<script>
+  document.getElementById('navbar-placeholder').innerHTML = renderNavbar('Apply');
+  updateNavAuth();
+
+  // ── Populate year dropdown ──
+  const yearSel = document.getElementById('yearOfPassing');
+  const curYear = new Date().getFullYear();
+  for (let y = curYear; y >= 2000; y--) {
+    yearSel.innerHTML += `<option value="${y}">${y}</option>`;
+  }
+
+  // ── Load selected college ──
+  const college = getSelectedCollege();
+
+  if (!college) {
+    document.getElementById('noCollegeWarning').classList.remove('d-none');
+    document.getElementById('formWrapper').classList.add('d-none');
+  } else {
+    // Fill hero banner
+    document.getElementById('collegeHeroBanner').innerHTML = `
+      <div class="college-badge mb-3">
+        <img src="${college.logo}" alt="${college.name}" onerror="this.src='https://via.placeholder.com/52?text=${college.shortName}'">
+        <div>
+          <div class="fw-bold fs-5">${college.name}</div>
+          <div class="opacity-75 small"><i class="bi bi-geo-alt me-1"></i>${college.location} &nbsp;·&nbsp; ${college.type} &nbsp;·&nbsp; ${college.accreditation}</div>
+        </div>
+      </div>
+      <h2 class="fw-bold mb-1">Student Application Form</h2>
+      <p class="opacity-80 mb-0">Complete all sections below to submit your application</p>`;
+
+    // Fill hidden + readonly fields
+    document.getElementById('collegeId').value = college.id;
+    document.getElementById('collegeName').value = college.name;
+    document.getElementById('collegeDisplay').value = college.name;
+
+    // Populate course dropdown
+    const collegeCourses = courses.filter(c => college.courses.includes(c.id));
+    const sel = document.getElementById('courseSelect');
+    collegeCourses.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = `${c.name} (${c.duration} · ${c.fees})`;
+      sel.appendChild(opt);
+    });
+
+    // Show course info on selection
+    sel.addEventListener('change', function () {
+      const box = document.getElementById('courseInfoBox');
+      const content = document.getElementById('courseInfoContent');
+      if (!this.value) { box.classList.add('d-none'); return; }
+      const c = courses.find(x => x.id === parseInt(this.value));
+      if (!c) return;
+      const seatsLeft = c.seats - c.filled;
+      content.innerHTML = `
+        <div class="col-sm-6 col-md-3"><small class="text-muted d-block">Duration</small><strong>${c.duration}</strong></div>
+        <div class="col-sm-6 col-md-3"><small class="text-muted d-block">Level</small><strong>${c.level}</strong></div>
+        <div class="col-sm-6 col-md-3"><small class="text-muted d-block">Annual Fees</small><strong class="text-success">${c.fees}</strong></div>
+        <div class="col-sm-6 col-md-3"><small class="text-muted d-block">Seats Available</small><strong class="${seatsLeft <= 10 ? 'text-danger' : 'text-primary'}">${seatsLeft} left</strong></div>
+        <div class="col-12 mt-1"><small class="text-muted d-block mb-1">Eligibility</small><span class="small">${c.eligibility}</span></div>`;
+      box.classList.remove('d-none');
+    });
+  }
+
+  // ── Upload zone file name display ──
+  function bindUpload(inputId, fileNameId, zoneId) {
+    document.getElementById(inputId).addEventListener('change', function () {
+      const fn = document.getElementById(fileNameId);
+      const zone = document.getElementById(zoneId);
+      if (this.files[0]) {
+        fn.textContent = '✓ ' + this.files[0].name;
+        fn.classList.remove('d-none');
+        zone.style.borderColor = 'var(--success)';
+        zone.style.background = '#f0fdf4';
+      }
+    });
+  }
+  bindUpload('photoInput', 'photoFileName', 'photoZone');
+  bindUpload('marksheetInput', 'marksheetFileName', 'marksheetZone');
+  bindUpload('idInput', 'idFileName', 'idZone');
+  ['tcInput', 'scoreInput'].forEach(id => {
+    const fnId = id.replace('Input', 'FileName');
+    document.getElementById(id).addEventListener('change', function () {
+      const fn = document.getElementById(fnId);
+      if (fn && this.files[0]) { fn.textContent = '✓ ' + this.files[0].name; fn.classList.remove('d-none'); }
+    });
+  });
+
+  // ── Form Submission ──
+  document.getElementById('appForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const form = this;
+
+    // Manual file validation
+    let fileError = false;
+    if (!document.getElementById('photoInput').files[0]) {
+      document.getElementById('photoZone').style.borderColor = 'var(--danger)';
+      fileError = true;
+    }
+    if (!document.getElementById('marksheetInput').files[0]) {
+      document.getElementById('marksheetZone').style.borderColor = 'var(--danger)';
+      fileError = true;
+    }
+    if (!document.getElementById('idInput').files[0]) {
+      document.getElementById('idZone').style.borderColor = 'var(--danger)';
+      fileError = true;
+    }
+
+    if (!form.checkValidity() || fileError) {
+      form.classList.add('was-validated');
+      document.getElementById('formAlertBox').innerHTML = `
+        <div class="alert alert-danger py-2 mb-3 small">
+          <i class="bi bi-exclamation-circle me-1"></i>Please fill all required fields and upload the mandatory documents.
+        </div>`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    // Build application object
+    const courseId = parseInt(document.getElementById('courseSelect').value);
+    const selectedCourse = courses.find(c => c.id === courseId);
+    const appId = generateAppId();
+
+    const application = {
+      appId,
+      collegeId: parseInt(document.getElementById('collegeId').value),
+      collegeName: document.getElementById('collegeName').value,
+      courseId,
+      courseName: selectedCourse ? selectedCourse.name : '',
+      courseDuration: selectedCourse ? selectedCourse.duration : '',
+      courseFees: selectedCourse ? selectedCourse.fees : '',
+      studentName: document.getElementById('fullName').value.trim(),
+      dob: document.getElementById('dob').value,
+      gender: document.getElementById('gender').value,
+      mobile: document.getElementById('mobile').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      parentName: document.getElementById('parentName').value.trim(),
+      address: document.getElementById('address').value.trim(),
+      qualification: document.getElementById('qualification').value,
+      marks: document.getElementById('marks').value.trim(),
+      board: document.getElementById('board').value.trim(),
+      yearOfPassing: document.getElementById('yearOfPassing').value,
+      entranceExam: document.getElementById('entranceExam').value,
+      entranceScore: document.getElementById('entranceScore').value.trim(),
+      submittedAt: new Date().toLocaleString('en-IN'),
+      submittedDate: new Date().toLocaleDateString('en-IN'),
+    };
+
+    // Save via shared helper (adds id, date, status)
+    const savedId = saveApplication({
+      ...application,
+      studentId: getCurrentUser()?.id || null,
+      studentEmail: application.email,
+    });
+
+    // Also store last appId for status page
+    localStorage.setItem('lastAppId', appId);
+    localStorage.setItem('lastAppNumericId', savedId);
+
+    // Animate submit button
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting…';
+
+    setTimeout(() => {
+      window.location.href = `application-status.html?appId=${appId}`;
+    }, 1200);
+  });
+</script>
+</body>
+</html>

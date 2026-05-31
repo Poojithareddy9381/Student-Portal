@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard – StudentPortal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="dashboard-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">🎓 Student<span>Portal</span></div>
+    <div class="sidebar-section">Menu</div>
+    <nav>
+      <a href="#overview" class="nav-link active" onclick="showSection('overview', this)"><i class="bi bi-grid"></i> Overview</a>
+      <a href="#profile" class="nav-link" onclick="showSection('profile', this)"><i class="bi bi-person"></i> My Profile</a>
+      <a href="#applications" class="nav-link" onclick="showSection('applications', this)"><i class="bi bi-file-text"></i> My Applications</a>
+      <a href="#explore" class="nav-link" onclick="showSection('explore', this)"><i class="bi bi-search"></i> Explore Courses</a>
+    </nav>
+    <div class="sidebar-section mt-3">Account</div>
+    <nav>
+      <a href="colleges.html" class="nav-link"><i class="bi bi-building"></i> Browse Colleges</a>
+      <a href="#" class="nav-link" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-sm btn-outline-secondary d-md-none" onclick="document.getElementById('sidebar').classList.toggle('open')">
+          <i class="bi bi-list"></i>
+        </button>
+        <h5 id="pageTitle">Overview</h5>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill" style="background:#eef2ff;color:var(--primary)" id="userBadge"></span>
+        <button class="btn btn-sm btn-outline-danger" onclick="logout()"><i class="bi bi-box-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <div class="content-area">
+
+      <!-- Overview Section -->
+      <div id="sec-overview">
+        <div class="row g-4 mb-4" id="statsRow"></div>
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card table-card">
+              <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">
+                <span>Recent Applications</span>
+                <a href="#applications" class="btn btn-sm btn-primary-custom" onclick="showSection('applications', null)">View All</a>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table mb-0" id="recentAppsTable">
+                    <thead><tr><th>Course</th><th>College</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody id="recentAppsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="profile-card" id="miniProfile"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Section -->
+      <div id="sec-profile" class="d-none">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="profile-card">
+              <div class="profile-avatar" id="profileAvatar"></div>
+              <h5 class="fw-bold mb-1" id="profileName"></h5>
+              <p class="text-muted small mb-3" id="profileEmail"></p>
+              <span class="badge rounded-pill px-3 py-2" style="background:#eef2ff;color:var(--primary)">Student</span>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card info-card">
+              <div class="card-header"><i class="bi bi-person-lines-fill me-2"></i>Profile Details</div>
+              <div class="card-body" id="profileDetails"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applications Section -->
+      <div id="sec-applications" class="d-none">
+        <div class="card table-card">
+          <div class="card-header py-3 px-4">All Applications</div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead><tr><th>#</th><th>Course</th><th>College</th><th>Applied On</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="allAppsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explore Section -->
+      <div id="sec-explore" class="d-none">
+        <div class="row g-4" id="exploreGrid"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+<script>
+  const user = requireAuth('student');
+  if (!user) throw new Error('Not authenticated');
+
+  document.getElementById('userBadge').textContent = user.name;
+
+  function showSection(name, el) {
+    ['overview','profile','applications','explore'].forEach(s => {
+      document.getElementById('sec-'+s).classList.toggle('d-none', s !== name);
+    });
+    document.getElementById('pageTitle').textContent = { overview:'Overview', profile:'My Profile', applications:'My Applications', explore:'Explore Courses' }[name];
+    document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+    if (el) el.classList.add('active');
+    if (name === 'applications') renderAllApps();
+    if (name === 'explore') renderExplore();
+    if (name === 'profile') renderProfile();
+    return false;
+  }
+
+  function statusBadge(s) {
+    const map = { Pending: 'badge-pending', Approved: 'badge-approved', Rejected: 'badge-rejected' };
+    return `<span class="status-badge ${map[s]||'badge-pending'}">${s}</span>`;
+  }
+
+  function myApps() {
+    return getApplications().filter(a => a.studentId === user.id);
+  }
+
+  // ── Overview ──
+  function renderOverview() {
+    const apps = myApps();
+    const stats = [
+      { label: 'Total Applied', val: apps.length, icon: 'bi-file-text', color: '#eef2ff', iconColor: 'var(--primary)' },
+      { label: 'Pending', val: apps.filter(a=>a.status==='Pending').length, icon: 'bi-hourglass-split', color: '#fef3c7', iconColor: '#d97706' },
+      { label: 'Approved', val: apps.filter(a=>a.status==='Approved').length, icon: 'bi-check-circle', color: '#d1fae5', iconColor: '#059669' },
+      { label: 'Rejected', val: apps.filter(a=>a.status==='Rejected').length, icon: 'bi-x-circle', color: '#fee2e2', iconColor: '#dc2626' }
+    ];
+    document.getElementById('statsRow').innerHTML = stats.map(s => `
+      <div class="col-6 col-lg-3">
+        <div class="card stat-card p-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="icon-box" style="background:${s.color}"><i class="bi ${s.icon}" style="color:${s.iconColor}"></i></div>
+            <div><div class="fw-bold fs-4">${s.val}</div><div class="text-muted small">${s.label}</div></div>
+          </div>
+        </div>
+      </div>`).join('');
+
+    const recent = apps.slice(-5).reverse();
+    document.getElementById('recentAppsBody').innerHTML = recent.length
+      ? recent.map(a => `<tr><td class="small fw-semibold">${a.courseName}</td><td class="small text-muted">${a.collegeName}</td><td class="small">${a.date}</td><td>${statusBadge(a.status)}</td></tr>`).join('')
+      : '<tr><td colspan="4" class="text-center text-muted py-4">No applications yet. <a href="colleges.html">Explore colleges</a></td></tr>';
+
+    document.getElementById('miniProfile').innerHTML = `
+      <div class="profile-avatar mb-3">${user.name.charAt(0).toUpperCase()}</div>
+      <h6 class="fw-bold">${user.name}</h6>
+      <p class="text-muted small mb-2">${user.email}</p>
+      <p class="text-muted small mb-3">${user.mobile || 'N/A'}</p>
+      <a href="colleges.html" class="btn btn-primary-custom btn-sm px-4">Explore Colleges</a>`;
+  }
+
+  // ── Profile ──
+  function renderProfile() {
+    document.getElementById('profileAvatar').textContent = user.name.charAt(0).toUpperCase();
+    document.getElementById('profileName').textContent = user.name;
+    document.getElementById('profileEmail').textContent = user.email;
+    const fields = [
+      ['Mobile', user.mobile], ['Date of Birth', user.dob], ['Address', user.address],
+      ['Qualification', user.qualification], ['Percentage/CGPA', user.percentage],
+      ['Board/University', user.board], ['Year of Passing', user.yearOfPassing]
+    ];
+    document.getElementById('profileDetails').innerHTML = `
+      <div class="row g-3">
+        ${fields.filter(([,v])=>v).map(([l,v]) => `
+          <div class="col-sm-6">
+            <small class="text-muted d-block">${l}</small>
+            <span class="fw-semibold">${v}</span>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  // ── All Applications ──
+  function renderAllApps() {
+    const apps = myApps();
+    document.getElementById('allAppsBody').innerHTML = apps.length
+      ? apps.map((a, i) => `
+          <tr>
+            <td class="small">${i+1}</td>
+            <td class="small fw-semibold">${a.courseName}</td>
+            <td class="small text-muted">${a.collegeName}</td>
+            <td class="small">${a.date}</td>
+            <td>${statusBadge(a.status)}</td>
+            <td><a href="application-status.html?appId=${a.appId || ''}" class="btn btn-sm btn-outline-primary py-0">View</a></td>
+          </tr>`).join('')
+      : '<tr><td colspan="6" class="text-center text-muted py-4">No applications yet.</td></tr>';
+  }
+
+  // ── Explore ──
+  function renderExplore() {
+    document.getElementById('exploreGrid').innerHTML = courses.slice(0, 9).map(c => {
+      const col = colleges.find(x => x.id === c.collegeId);
+      return `
+        <div class="col-md-6 col-lg-4">
+          <div class="card course-card" onclick="window.location='course-details.html?id=${c.id}'">
+            <div class="card-header py-2 px-3"><small class="fw-semibold">${c.level}</small></div>
+            <div class="card-body p-3">
+              <h6 class="fw-bold mb-1">${c.name}</h6>
+              <small class="text-muted d-block mb-2">${col?.shortName}</small>
+              <span class="badge-dur"><i class="bi bi-clock me-1"></i>${c.duration}</span>
+              <div class="mt-2 seats-bar"><div class="seats-fill" style="width:${Math.round(c.filled/c.seats*100)}%"></div></div>
+              <small class="text-muted">${c.seats-c.filled} seats left</small>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  renderOverview();
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration – StudentPortal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<div class="page-header">
+  <div class="container">
+    <h2 class="fw-bold mb-1">Student Registration</h2>
+    <p class="mb-0 opacity-75">Create your account and apply for courses</p>
+  </div>
+</div>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        <!-- Course Info Banner -->
+        <div id="courseInfoBanner"></div>
+
+        <div class="card form-card">
+          <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Registration Form</h5>
+            <small class="opacity-75">Fill all required fields marked with *</small>
+          </div>
+          <div class="card-body p-4">
+            <div id="alertBox"></div>
+            <form id="regForm" novalidate>
+
+              <!-- Personal Info -->
+              <h6 class="fw-bold text-primary-custom mb-3 pb-2 border-bottom">
+                <i class="bi bi-person me-2"></i>Personal Information
+              </h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Full Name *</label>
+                  <input type="text" id="fullName" class="form-control" placeholder="Enter your full name" required />
+                  <div class="invalid-feedback">Please enter your full name.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Email Address *</label>
+                  <input type="email" id="email" class="form-control" placeholder="Enter your email" required />
+                  <div class="invalid-feedback">Please enter a valid email.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Mobile Number *</label>
+                  <input type="tel" id="mobile" class="form-control" placeholder="10-digit mobile number" pattern="[0-9]{10}" required />
+                  <div class="invalid-feedback">Please enter a valid 10-digit mobile number.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Date of Birth *</label>
+                  <input type="date" id="dob" class="form-control" required />
+                  <div class="invalid-feedback">Please enter your date of birth.</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold small">Address *</label>
+                  <textarea id="address" class="form-control" rows="2" placeholder="Enter your full address" required></textarea>
+                  <div class="invalid-feedback">Please enter your address.</div>
+                </div>
+              </div>
+
+              <!-- Account Info -->
+              <h6 class="fw-bold text-primary-custom mb-3 pb-2 border-bottom">
+                <i class="bi bi-lock me-2"></i>Account Credentials
+              </h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Password *</label>
+                  <input type="password" id="password" class="form-control" placeholder="Min 6 characters" minlength="6" required />
+                  <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Confirm Password *</label>
+                  <input type="password" id="confirmPassword" class="form-control" placeholder="Re-enter password" required />
+                  <div class="invalid-feedback">Passwords do not match.</div>
+                </div>
+              </div>
+
+              <!-- Education -->
+              <h6 class="fw-bold text-primary-custom mb-3 pb-2 border-bottom">
+                <i class="bi bi-mortarboard me-2"></i>Educational Qualification
+              </h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Highest Qualification *</label>
+                  <select id="qualification" class="form-select" required>
+                    <option value="">Select qualification</option>
+                    <option>Class 10</option>
+                    <option>Class 12</option>
+                    <option>Diploma</option>
+                    <option>Bachelor's Degree</option>
+                    <option>Master's Degree</option>
+                    <option>PhD</option>
+                  </select>
+                  <div class="invalid-feedback">Please select your qualification.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Percentage / CGPA *</label>
+                  <input type="text" id="percentage" class="form-control" placeholder="e.g. 85% or 8.5 CGPA" required />
+                  <div class="invalid-feedback">Please enter your percentage/CGPA.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Board / University *</label>
+                  <input type="text" id="board" class="form-control" placeholder="e.g. CBSE, Delhi University" required />
+                  <div class="invalid-feedback">Please enter your board/university.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Year of Passing *</label>
+                  <input type="number" id="yearOfPassing" class="form-control" placeholder="e.g. 2023" min="2000" max="2025" required />
+                  <div class="invalid-feedback">Please enter a valid year.</div>
+                </div>
+              </div>
+
+              <!-- Documents -->
+              <h6 class="fw-bold text-primary-custom mb-3 pb-2 border-bottom">
+                <i class="bi bi-file-earmark-arrow-up me-2"></i>Document Upload
+              </h6>
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Marksheet (10th/12th) *</label>
+                  <input type="file" id="marksheet" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required />
+                  <div class="invalid-feedback">Please upload your marksheet.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">ID Proof (Aadhaar/PAN) *</label>
+                  <input type="file" id="idProof" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required />
+                  <div class="invalid-feedback">Please upload your ID proof.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Passport Photo *</label>
+                  <input type="file" id="photo" class="form-control" accept=".jpg,.jpeg,.png" required />
+                  <div class="invalid-feedback">Please upload your passport photo.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold small">Other Documents (Optional)</label>
+                  <input type="file" id="otherDocs" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                </div>
+              </div>
+
+              <div class="form-check mb-4">
+                <input type="checkbox" id="terms" class="form-check-input" required />
+                <label class="form-check-label small" for="terms">
+                  I agree to the <a href="#" class="text-primary">Terms & Conditions</a> and confirm that all information provided is accurate. *
+                </label>
+                <div class="invalid-feedback">You must agree to the terms.</div>
+              </div>
+
+              <button type="submit" class="btn btn-submit w-100">
+                <i class="bi bi-check-circle me-2"></i>Submit Registration
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <p class="text-center mt-3 text-muted small">
+          Already have an account? <a href="login.html" class="text-primary fw-semibold">Sign In</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-dark text-white py-4">
+  <div class="container text-center">
+    <p class="mb-0">© 2024 StudentPortal. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+<script>
+  document.getElementById('navbar-placeholder').innerHTML = renderNavbar('');
+  updateNavAuth();
+
+  // Show course info if coming from Apply Now
+  const courseId = parseInt(getParam('courseId'));
+  const collegeId = parseInt(getParam('collegeId'));
+  if (courseId && collegeId) {
+    const c = courses.find(x => x.id === courseId);
+    const col = colleges.find(x => x.id === collegeId);
+    if (c && col) {
+      document.getElementById('courseInfoBanner').innerHTML = `
+        <div class="alert mb-4 d-flex align-items-center gap-3" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px">
+          <i class="bi bi-mortarboard fs-3 text-primary"></i>
+          <div>
+            <strong>Applying for:</strong> ${c.name}<br>
+            <small class="text-muted">${col.name} &nbsp;·&nbsp; ${c.duration} &nbsp;·&nbsp; ${c.fees}</small>
+          </div>
+        </div>`;
+    }
+  }
+
+  function showAlert(msg, type) {
+    document.getElementById('alertBox').innerHTML = `<div class="alert alert-${type} py-2">${msg}</div>`;
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById('regForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const form = this;
+    if (!form.checkValidity()) { form.classList.add('was-validated'); return; }
+
+    const pwd = document.getElementById('password').value;
+    const cpwd = document.getElementById('confirmPassword').value;
+    if (pwd !== cpwd) {
+      document.getElementById('confirmPassword').setCustomValidity('mismatch');
+      form.classList.add('was-validated');
+      return;
+    }
+    document.getElementById('confirmPassword').setCustomValidity('');
+
+    const email = document.getElementById('email').value.trim();
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    if (users.find(u => u.email === email)) {
+      showAlert('<i class="bi bi-x-circle me-1"></i>An account with this email already exists. <a href="login.html">Sign in instead</a>.', 'danger');
+      return;
+    }
+
+    const newUser = {
+      id: Date.now(),
+      name: document.getElementById('fullName').value.trim(),
+      email,
+      password: pwd,
+      mobile: document.getElementById('mobile').value.trim(),
+      dob: document.getElementById('dob').value,
+      address: document.getElementById('address').value.trim(),
+      qualification: document.getElementById('qualification').value,
+      percentage: document.getElementById('percentage').value.trim(),
+      board: document.getElementById('board').value.trim(),
+      yearOfPassing: document.getElementById('yearOfPassing').value,
+      role: 'student'
+    };
+
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+    localStorage.setItem('currentUser', JSON.stringify(newUser));
+
+    // Auto-create application if coming from course
+    if (courseId && collegeId) {
+      const c = courses.find(x => x.id === courseId);
+      const col = colleges.find(x => x.id === collegeId);
+      if (c && col) {
+        saveApplication({ studentId: newUser.id, studentName: newUser.name, studentEmail: newUser.email, courseId, courseName: c.name, collegeId, collegeName: col.name });
+      }
+    }
+
+    showAlert('<i class="bi bi-check-circle me-1"></i>Registration successful! Redirecting to your dashboard…', 'success');
+    setTimeout(() => window.location.href = 'student-dashboard.html', 1800);
+  });
+</script>
+</body>
+</html>

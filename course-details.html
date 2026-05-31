@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Details – StudentPortal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+<div id="page-content"></div>
+
+<footer class="bg-dark text-white py-4 mt-5">
+  <div class="container text-center">
+    <p class="mb-0">© 2024 StudentPortal. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
+<script>
+  document.getElementById('navbar-placeholder').innerHTML = renderNavbar('Colleges');
+  updateNavAuth();
+
+  const id = parseInt(getParam('id'));
+  const course = courses.find(c => c.id === id);
+  const college = course ? colleges.find(c => c.id === course.collegeId) : null;
+
+  if (!course || !college) {
+    document.getElementById('page-content').innerHTML = '<div class="container py-5 text-center"><h4>Course not found.</h4><a href="colleges.html" class="btn btn-primary mt-3">Back to Colleges</a></div>';
+  } else {
+    const seatsLeft = course.seats - course.filled;
+    const fillPct = Math.round(course.filled / course.seats * 100);
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="course-detail-hero">
+        <div class="container">
+          <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0" style="--bs-breadcrumb-divider-color:rgba(255,255,255,.6)">
+              <li class="breadcrumb-item"><a href="colleges.html" class="text-white-50">Colleges</a></li>
+              <li class="breadcrumb-item"><a href="college-details.html?id=${college.id}" class="text-white-50">${college.shortName}</a></li>
+              <li class="breadcrumb-item active text-white">${course.name}</li>
+            </ol>
+          </nav>
+          <div class="row align-items-center">
+            <div class="col-lg-8">
+              <span class="detail-badge mb-2">${course.level}</span>
+              <h2 class="fw-bold mb-2">${course.name}</h2>
+              <p class="opacity-85 mb-3">${college.name} &nbsp;·&nbsp; ${college.location}</p>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="detail-badge"><i class="bi bi-clock me-1"></i>${course.duration}</span>
+                <span class="detail-badge"><i class="bi bi-people me-1"></i>${course.seats} Seats</span>
+                <span class="detail-badge"><i class="bi bi-currency-rupee me-1"></i>${course.fees}</span>
+              </div>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+              <a href="register.html?courseId=${course.id}&collegeId=${college.id}" class="btn btn-warning btn-lg fw-bold px-5 py-3 rounded-pill">
+                Apply Now <i class="bi bi-arrow-right ms-2"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container py-4">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <!-- About Course -->
+            <div class="card info-card mb-4">
+              <div class="card-header"><i class="bi bi-book me-2"></i>About This Course</div>
+              <div class="card-body">
+                <p>${course.description}</p>
+                <h6 class="fw-semibold mt-3 mb-2">Skills You'll Gain</h6>
+                <div class="d-flex flex-wrap gap-2">
+                  ${course.skills.map(s => `<span class="badge rounded-pill" style="background:#eef2ff;color:var(--primary);font-size:.82rem;padding:6px 14px">${s}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Eligibility -->
+            <div class="card info-card mb-4">
+              <div class="card-header"><i class="bi bi-check-circle me-2"></i>Eligibility Criteria</div>
+              <div class="card-body">
+                <p class="mb-0"><i class="bi bi-check2-circle text-success me-2"></i>${course.eligibility}</p>
+              </div>
+            </div>
+
+            <!-- Application Steps -->
+            <div class="card info-card">
+              <div class="card-header"><i class="bi bi-list-ol me-2"></i>How to Apply</div>
+              <div class="card-body">
+                <div class="row g-3">
+                  ${['Register on StudentPortal', 'Click "Apply Now" below', 'Fill the application form', 'Upload required documents', 'Submit & track your application'].map((step, i) => `
+                    <div class="col-12 d-flex align-items-center gap-3">
+                      <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0" style="width:32px;height:32px;background:var(--primary);font-size:.85rem">${i+1}</div>
+                      <span>${step}</span>
+                    </div>`).join('')}
+                </div>
+                <div class="mt-4">
+                  <a href="register.html?courseId=${course.id}&collegeId=${college.id}" class="btn btn-submit">
+                    <i class="bi bi-pencil-square me-2"></i>Apply Now
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <!-- Seat Availability -->
+            <div class="card info-card mb-4">
+              <div class="card-header"><i class="bi bi-people me-2"></i>Seat Availability</div>
+              <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="small text-muted">Total Seats</span><strong>${course.seats}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="small text-muted">Filled</span><strong class="text-danger">${course.filled}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                  <span class="small text-muted">Available</span><strong class="text-success">${seatsLeft}</strong>
+                </div>
+                <div class="seats-bar mb-1"><div class="seats-fill" style="width:${fillPct}%"></div></div>
+                <small class="text-muted">${fillPct}% filled</small>
+                ${seatsLeft <= 10 ? '<div class="alert alert-warning mt-3 py-2 small mb-0"><i class="bi bi-exclamation-triangle me-1"></i>Only '+seatsLeft+' seats left! Apply soon.</div>' : ''}
+              </div>
+            </div>
+
+            <!-- Course Summary -->
+            <div class="card info-card mb-4">
+              <div class="card-header"><i class="bi bi-info-circle me-2"></i>Course Summary</div>
+              <div class="card-body p-0">
+                ${[
+                  ['bi-mortarboard', 'Level', course.level],
+                  ['bi-clock', 'Duration', course.duration],
+                  ['bi-currency-rupee', 'Annual Fees', course.fees],
+                  ['bi-building', 'College', college.shortName],
+                  ['bi-geo-alt', 'Location', college.location]
+                ].map(([icon, label, val]) => `
+                  <div class="d-flex align-items-center px-3 py-2 border-bottom">
+                    <i class="bi ${icon} text-primary me-3"></i>
+                    <div><small class="text-muted d-block" style="font-size:.75rem">${label}</small><span class="fw-semibold small">${val}</span></div>
+                  </div>`).join('')}
+              </div>
+            </div>
+
+            <a href="register.html?courseId=${course.id}&collegeId=${college.id}" class="btn btn-submit w-100">
+              <i class="bi bi-pencil-square me-2"></i>Apply Now
+            </a>
+          </div>
+        </div>
+      </div>`;
+  }
+</script>
+</body>
+</html>
